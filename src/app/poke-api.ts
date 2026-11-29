@@ -9,6 +9,11 @@ export interface Species {
 }
 export interface Pokemon {
   name: string;
+  abilities: { slot: number; ability: Resource; is_hidden: boolean }[];
+  past_abilities?: {
+    generation: Resource;
+    abilities: { slot: number; ability: Resource | null; is_hidden: boolean }[];
+  }[];
   sprites: { front_default: string | null };
   moves: {
     move: Resource;
@@ -20,6 +25,25 @@ export interface MoveOption {
   move: Resource;
   methods: string[];
   type: string;
+}
+
+export function abilitiesForGame(pokemon: Pokemon, generation: number, game: string) {
+  if (generation < 3 || ['lets-go-pikachu-lets-go-eevee', 'legends-arceus'].includes(game)) return [];
+  const slots = new Map(pokemon.abilities.map(entry => [entry.slot, entry]));
+  // Roll each changed slot back through the historical cutoffs, newest first.
+  const history = (pokemon.past_abilities ?? []).map(entry => ({
+    cutoff: Number(entry.generation.url.split('/').filter(Boolean).pop()),
+    abilities: entry.abilities
+  })).sort((a, b) => b.cutoff - a.cutoff);
+  for (const { cutoff, abilities } of history) {
+    if (generation > cutoff) continue;
+    for (const entry of abilities) {
+      if (entry.ability) slots.set(entry.slot, { ...entry, ability: entry.ability });
+      else slots.delete(entry.slot);
+    }
+  }
+  return [...slots.values()].filter(entry => generation >= 5 || !entry.is_hidden)
+    .sort((a, b) => a.slot - b.slot);
 }
 
 const learnMethods = new Map([

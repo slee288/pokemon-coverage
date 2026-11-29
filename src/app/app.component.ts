@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { calculateCoverage, Coverage } from './coverage';
-import { Game, Generation, MoveOption, Pokedex, Pokemon, Resource, Species, evolutionParentIds, movesForGame, read } from './poke-api';
+import { Game, Generation, MoveOption, Pokedex, Pokemon, Resource, Species, abilitiesForGame, evolutionParentIds, movesForGame, read } from './poke-api';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +18,8 @@ export class AppComponent implements OnInit, OnDestroy {
   roster: Resource[] = [];
   speciesUrl = '';
   pokemon?: Pokemon;
+  availableAbilities: Pokemon['abilities'] = [];
+  selectedAbility = '';
   availableMoves: MoveOption[] = [];
   moveSlots: (MoveOption | undefined)[] = Array(4).fill(undefined);
   activeSlot?: number;
@@ -73,6 +75,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private clearPokemon() {
     this.coverage = undefined;
     this.pokemon = undefined;
+    this.availableAbilities = [];
+    this.selectedAbility = '';
     this.availableMoves = [];
     this.moveSlots.fill(undefined);
     this.activeSlot = undefined;
@@ -111,6 +115,9 @@ export class AppComponent implements OnInit, OnDestroy {
       return { pokemon, moves };
     }, ({ pokemon, moves }) => {
       this.availableMoves = moves;
+      const gameName = this.games.find(game => game.url === this.game)!.name;
+      this.availableAbilities = abilitiesForGame(pokemon, this.generationId!, gameName);
+      this.selectedAbility = this.availableAbilities[0]?.ability.name ?? '';
       this.pokemon = pokemon;
     }, () => this.selectPokemon(url));
   }

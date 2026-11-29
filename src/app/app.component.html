@@ -63,6 +63,18 @@
               </div>
             }
           </fieldset>
+          <div class="ability">
+            <label for="ability">Ability</label>
+            <select id="ability" #ability [disabled]="!availableAbilities.length" (change)="selectedAbility = ability.value">
+              @for (entry of availableAbilities; track entry.slot) {
+                <option [value]="entry.ability.name" [selected]="entry.ability.name === selectedAbility">
+                  {{ entry.ability.name.split('-').join(' ') }}{{ entry.is_hidden ? ' (Hidden)' : '' }}
+                </option>
+              } @empty {
+                <option value="">Unavailable</option>
+              }
+            </select>
+          </div>
           </div>
         }
       </div>

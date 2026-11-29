@@ -10,6 +10,7 @@ p { color: #466053; max-width: 55ch; }
 label { font-weight: 650; }
 select,button,.move-slot input { display: block; width: 100%; margin-top: .4rem; padding: .7rem; border: 1px solid #92a698; border-radius: .4rem; background: white; font: inherit; text-transform: capitalize; }
 .filters select,
+.ability select,
 .pokemon-picker > label > select,
 .move-slot input {
   padding-block: .35rem;
@@ -21,11 +22,16 @@ button { width: auto; cursor: pointer; }
 p:empty { margin: 0; }
 .pokemon-picker { margin-top: 2rem; }
 .pokemon-picker > label { display: block; max-width: 20rem; }
-.build { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem; align-items: start; }
+.build { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+.ability { min-width: 0; margin-top: 1rem; }
+.ability label { font-weight: 700; }
 .build fieldset { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
 .build legend { font-size: 1rem; font-weight: 700; }
-@media (max-width: 38rem) { .build { grid-template-columns: 1fr; gap: 0; } }
-.pokemon-picker article { margin-top: 1rem; padding: 1rem; border-radius: .6rem; background: #edf3ef; text-align: center; }
+@media (max-width: 38rem) {
+  .build { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 .8rem; }
+  .build article { grid-column: 1 / -1; }
+}
+.pokemon-picker article { margin-top: 1rem; padding: 0.875rem; border-radius: .6rem; background: #edf3ef; text-align: center; }
 .pokemon-picker h2 { margin: 0; text-transform: capitalize; }
 .pokemon-picker img { display: block; margin: auto; image-rendering: pixelated; }
 .coverage { margin-top: 1.5rem; }
