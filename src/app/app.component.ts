@@ -20,6 +20,12 @@ export class AppComponent implements OnInit, OnDestroy {
   pokemon?: Pokemon;
   availableAbilities: Pokemon['abilities'] = [];
   selectedAbility = '';
+  private scoreMove?: typeof import('./firepower').rawFirepower;
+
+  firepower(move: MoveOption) {
+    const pokemon = this.pokemon!;
+    return this.scoreMove!(this.generationId!, pokemon.name, move.move.name, this.selectedAbility, pokemon.species.name);
+  }
   availableMoves: MoveOption[] = [];
   moveSlots: (MoveOption | undefined)[] = Array(4).fill(undefined);
   activeSlot?: number;
@@ -111,9 +117,13 @@ export class AppComponent implements OnInit, OnDestroy {
       const variety = species.varieties.find(item => item.is_default);
       if (!variety) throw new Error('Missing default variety');
       const pokemon = await read<Pokemon>(variety.pokemon.url, signal);
-      const moves = await movesForGame(pokemon, this.game, this.generationId!, signal);
-      return { pokemon, moves };
-    }, ({ pokemon, moves }) => {
+      const [moves, { rawFirepower }] = await Promise.all([
+        movesForGame(pokemon, this.game, this.generationId!, signal),
+        import('./firepower')
+      ]);
+      return { pokemon, moves, rawFirepower };
+    }, ({ pokemon, moves, rawFirepower }) => {
+      this.scoreMove = rawFirepower;
       this.availableMoves = moves;
       const gameName = this.games.find(game => game.url === this.game)!.name;
       this.availableAbilities = abilitiesForGame(pokemon, this.generationId!, gameName);

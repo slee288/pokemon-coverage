@@ -76,6 +76,21 @@
             </select>
           </div>
           </div>
+          <section class="firepower" aria-labelledby="firepower-title">
+            <h2 id="firepower-title">Selected moves</h2>
+            <p>Raw firepower per hit · Level 50 · Neutral nature · 31 IVs · 0 EVs</p>
+            @for (option of moveSlots; track $index) {
+              @if (option) {
+                <div class="firepower-row">
+                  <span>{{ option.move.name.split('-').join(' ') }}</span>
+                  <strong>{{ firepower(option) }}</strong>
+                </div>
+              }
+            }
+            @if (!moveSlots[0] && !moveSlots[1] && !moveSlots[2] && !moveSlots[3]) {
+              <p>Choose a move below to see its firepower.</p>
+            }
+          </section>
         }
       </div>
     }

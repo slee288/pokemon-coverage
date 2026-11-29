@@ -9,6 +9,7 @@ export interface Species {
 }
 export interface Pokemon {
   name: string;
+  species: Resource;
   abilities: { slot: number; ability: Resource; is_hidden: boolean }[];
   past_abilities?: {
     generation: Resource;

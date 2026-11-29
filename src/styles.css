@@ -96,3 +96,8 @@ p:empty { margin: 0; }
 .learnset .type-badge { justify-self: start; border-radius: 1rem; background: var(--type-color, #596862); }
 .learnset strong { font-size: .875rem; }
 .learnset small { display: block; font-size: .75rem; color: #466053; }
+.firepower { margin-top: 1rem; padding: 1rem; }
+.firepower h2 { font-size: 1rem; }
+.firepower p { margin: .3rem 0; font-size: .75rem; }
+.firepower-row { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid #ccdad0; font-size: .875rem; text-transform: capitalize; }
+.firepower-row strong { font-variant-numeric: tabular-nums; }
