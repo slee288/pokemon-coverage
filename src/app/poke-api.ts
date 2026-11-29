@@ -19,14 +19,15 @@ export interface Pokemon {
 export interface MoveOption {
   move: Resource;
   methods: string[];
+  type: string;
 }
 
 const learnMethods = new Map([
   ['level-up', 'Level-up'], ['machine', 'Machine'], ['egg', 'Egg'], ['tutor', 'Tutor']
 ]);
 
-export function movesForGame(pokemon: Pokemon, gameUrl: string): MoveOption[] {
-  const options: MoveOption[] = [];
+export async function movesForGame(pokemon: Pokemon, gameUrl: string, generation: number, signal: AbortSignal): Promise<MoveOption[]> {
+  const options: Omit<MoveOption, 'type'>[] = [];
   for (const entry of pokemon.moves) {
     const methods = new Set<string>();
     for (const detail of entry.version_group_details) {
@@ -35,7 +36,31 @@ export function movesForGame(pokemon: Pokemon, gameUrl: string): MoveOption[] {
     }
     if (methods.size) options.push({ move: entry.move, methods: [...methods] });
   }
-  return options.sort((a, b) => a.move.name.localeCompare(b.move.name));
+  if (!options.length) return [];
+  options.sort((a, b) => a.move.name.localeCompare(b.move.name));
+
+  // Load badge types for the whole learnset in one request.
+  const ids = options.map(option => Number(option.move.url.split('/').filter(Boolean).pop()));
+  const query = `query MoveTypes($ids: [Int!]!) {
+    move(where: { id: { _in: $ids } }) { id type { name } }
+  }`;
+  const response = await fetch('https://graphql.pokeapi.co/v1beta2', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables: { ids } }),
+    signal
+  });
+  if (!response.ok) throw new Error('Could not load move types');
+  const result = await response.json() as { data: { move: { id: number; type: { name: string } }[] } };
+  const types = new Map(result.data.move.map(move => [move.id, move.type.name]));
+  return options.map((option, index) => {
+    let type = types.get(ids[index]);
+    if (!type) throw new Error('Missing move type');
+    if (generation === 1 && ['bite', 'gust', 'karate-chop', 'sand-attack'].includes(option.move.name)) type = 'normal';
+    if (generation < 5 && option.move.name === 'curse') type = '???';
+    if (generation < 6 && ['charm', 'moonlight', 'sweet-kiss'].includes(option.move.name)) type = 'normal';
+    return { ...option, type };
+  });
 }
 
 // Each evolved species names its parent. A parent with any known evolution

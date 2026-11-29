@@ -8,9 +8,10 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.05em; }
 p { color: #466053; max-width: 55ch; }
 .filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; margin-top: 2rem; }
 label { font-weight: 650; }
-select,button { display: block; width: 100%; margin-top: .4rem; padding: .7rem; border: 1px solid #92a698; border-radius: .4rem; background: white; font: inherit; text-transform: capitalize; }
+select,button,.move-slot input { display: block; width: 100%; margin-top: .4rem; padding: .7rem; border: 1px solid #92a698; border-radius: .4rem; background: white; font: inherit; text-transform: capitalize; }
 .filters select,
-.pokemon-picker > label > select {
+.pokemon-picker > label > select,
+.move-slot input {
   padding-block: .35rem;
   font-size: .75rem;
   font-weight: 400;
@@ -22,8 +23,7 @@ p:empty { margin: 0; }
 .pokemon-picker > label { display: block; max-width: 20rem; }
 .build { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem; align-items: start; }
 .build fieldset { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
-.build legend { font-size: 1.25rem; font-weight: 700; }
-.build fieldset label { display: block; margin-top: .6rem; }
+.build legend { font-size: 1rem; font-weight: 700; }
 @media (max-width: 38rem) { .build { grid-template-columns: 1fr; gap: 0; } }
 .pokemon-picker article { margin-top: 1rem; padding: 1rem; border-radius: .6rem; background: #edf3ef; text-align: center; }
 .pokemon-picker h2 { margin: 0; text-transform: capitalize; }
@@ -74,3 +74,19 @@ p:empty { margin: 0; }
   .coverage thead th:first-child { width: 20%; }
   .matchups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.selection { min-width: 0; }
+.move-slot { display: flex; gap: .3rem; align-items: center; }
+.move-slot input { min-width: 0; color: inherit; cursor: pointer; }
+.move-slot input.active { outline: 2px solid #31745a; background: #eff7f2; }
+.move-slot button { padding: .2rem .5rem; }
+.learnset { margin-top: 1.25rem; }
+.learnset h2 { margin: 0; }
+.learnset ul { list-style: none; margin: 0; padding: 0; max-height: 24rem; overflow-y: auto; }
+.learnset button { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; width: 100%; margin: 0; padding: .45rem; text-align: left; color: inherit; border: 0; border-top: 1px solid #ccdad0; border-radius: 0; }
+.learnset button:enabled:hover { background: #edf3ef; }
+.learnset button:focus-visible { outline-offset: -2px; }
+.learnset button:disabled { opacity: .55; cursor: default; }
+.learnset .type-badge { justify-self: start; border-radius: 1rem; background: var(--type-color, #596862); }
+.learnset strong { font-size: .875rem; }
+.learnset small { display: block; font-size: .75rem; color: #466053; }

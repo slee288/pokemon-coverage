@@ -1,5 +1,6 @@
 <main>
   <header><i aria-hidden="true"></i> Moveset coverage</header>
+  <div class="selection">
   <section>
     <h1>Choose your game</h1>
     <p>Your game determines the moves you can learn. Choose a fully evolved or single-stage Pokémon from your Pokédex.</p>
@@ -42,7 +43,6 @@
         @if (pokemon; as selected) {
           <div class="build">
           <article>
-            <h2>{{ selected.name }}</h2>
             @if (selected.sprites.front_default && !spriteFailed) {
               <img [src]="selected.sprites.front_default" [alt]="selected.name + ' sprite'" width="160" height="160" (error)="spriteFailed = true">
             } @else {
@@ -50,20 +50,17 @@
             }
           </article>
           <fieldset>
+            <legend>Moveset</legend>
             @for (slot of [0, 1, 2, 3]; track slot) {
-              <label>Move {{ slot + 1 }}
-                <select #choice [value]="moveSlots[slot]" [disabled]="!availableMoves.length" (change)="selectMove(slot, choice.value)">
-                  <option value="">Choose move</option>
-                  @for (option of availableMoves; track option.move.url) {
-                    <option [value]="option.move.url" [disabled]="moveSlots[slot] !== option.move.url && moveSlots.includes(option.move.url)">
-                      {{ option.move.name.split('-').join(' ') }} · {{ option.methods.join(', ') }}
-                    </option>
-                  }
-                </select>
-              </label>
-            }
-            @if (!availableMoves.length) {
-              <p>PokéAPI lists no eligible moves for this Pokémon in the selected game.</p>
+              <div class="move-slot">
+                <input readonly [attr.aria-label]="'Move ' + (slot + 1)" placeholder="Choose a move"
+                       [value]="moveSlots[slot]?.move?.name?.split('-')?.join(' ') ?? ''"
+                       [class.active]="activeSlot === slot" [disabled]="!availableMoves.length"
+                       (focus)="activeSlot = slot" (click)="activeSlot = slot">
+                @if (moveSlots[slot]) {
+                  <button type="button" [attr.aria-label]="'Clear move ' + (slot + 1)" (click)="selectMove(slot)">&times;</button>
+                }
+              </div>
             }
           </fieldset>
           </div>
@@ -73,6 +70,26 @@
     <p role="status">{{ status }}</p>
     @if (retry) { <button (click)="retry()">Retry</button> }
   </section>
+  @if (pokemon) {
+    <section class="learnset" aria-labelledby="moves-title">
+      <h2 id="moves-title">Learnable moves</h2>
+      @if (availableMoves.length) {
+        <p role="status">{{ targetSlot >= 0 ? 'Choose a move for slot ' + (targetSlot + 1) + '.' : 'Select a slot above to replace its move.' }}</p>
+        <ul>
+          @for (option of availableMoves; track option.move.url) {
+            <li><button type="button" [disabled]="targetSlot < 0 || moveSlots.includes(option)"
+                        (click)="selectMove(targetSlot, option)">
+              <span class="type-badge" [attr.data-type]="option.type">{{ option.type }}</span>
+              <span><strong>{{ option.move.name.split('-').join(' ') }}</strong><small>{{ option.methods.join(', ') }}</small></span>
+            </button></li>
+          }
+        </ul>
+      } @else {
+        <p>Pok&eacute;API lists no eligible moves for this Pok&eacute;mon in the selected game.</p>
+      }
+    </section>
+  }
+  </div>
   @if (coverage; as result) {
     <section class="coverage" aria-labelledby="coverage-title">
       <h2 id="coverage-title">Offensive coverage</h2>

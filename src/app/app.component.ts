@@ -19,7 +19,13 @@ export class AppComponent implements OnInit, OnDestroy {
   speciesUrl = '';
   pokemon?: Pokemon;
   availableMoves: MoveOption[] = [];
-  moveSlots = ['', '', '', ''];
+  moveSlots: (MoveOption | undefined)[] = Array(4).fill(undefined);
+  activeSlot?: number;
+
+  get targetSlot() {
+    return this.activeSlot ?? this.moveSlots.indexOf(undefined);
+  }
+
   coverage?: Coverage;
   spriteFailed = false;
   status = '';
@@ -68,7 +74,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.coverage = undefined;
     this.pokemon = undefined;
     this.availableMoves = [];
-    this.moveSlots = ['', '', '', ''];
+    this.moveSlots.fill(undefined);
+    this.activeSlot = undefined;
   }
 
   selectDex(url: string) {
@@ -99,24 +106,32 @@ export class AppComponent implements OnInit, OnDestroy {
       const species = await read<Species>(url, signal);
       const variety = species.varieties.find(item => item.is_default);
       if (!variety) throw new Error('Missing default variety');
-      return read<Pokemon>(variety.pokemon.url, signal);
-    }, pokemon => {
-      this.availableMoves = movesForGame(pokemon, this.game);
+      const pokemon = await read<Pokemon>(variety.pokemon.url, signal);
+      const moves = await movesForGame(pokemon, this.game, this.generationId!, signal);
+      return { pokemon, moves };
+    }, ({ pokemon, moves }) => {
+      this.availableMoves = moves;
       this.pokemon = pokemon;
     }, () => this.selectPokemon(url));
   }
 
-  selectMove(slot: number, url: string) {
-    this.moveSlots[slot] = url;
+  selectMove(slot: number, option?: MoveOption) {
+    if (slot < 0 || (option && this.moveSlots.includes(option))) return;
+    this.moveSlots[slot] = option;
+    this.activeSlot = undefined;
+    this.refreshCoverage();
+  }
+
+  private refreshCoverage() {
     this.coverage = undefined;
     this.request?.abort();
     this.status = '';
     this.retry = undefined;
     const generation = this.generationId;
-    if (!generation || this.moveSlots.includes('')) return;
-    const selected = [...this.moveSlots];
+    if (!generation || this.moveSlots.includes(undefined)) return;
+    const selected = this.moveSlots.map(option => option!.move.url);
     this.load('coverage', signal => calculateCoverage(selected, generation, signal),
-      result => this.coverage = result, () => this.selectMove(slot, url));
+      result => this.coverage = result, () => this.refreshCoverage());
   }
 
   private async load<T>(label: string, lookup: (signal: AbortSignal) => Promise<T>,
