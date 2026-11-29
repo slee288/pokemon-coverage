@@ -50,7 +50,6 @@
             }
           </article>
           <fieldset>
-            <legend>Moveset</legend>
             @for (slot of [0, 1, 2, 3]; track slot) {
               <label>Move {{ slot + 1 }}
                 <select #choice [value]="moveSlots[slot]" [disabled]="!availableMoves.length" (change)="selectMove(slot, choice.value)">

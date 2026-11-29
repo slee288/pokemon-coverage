@@ -9,6 +9,12 @@ p { color: #466053; max-width: 55ch; }
 .filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; margin-top: 2rem; }
 label { font-weight: 650; }
 select,button { display: block; width: 100%; margin-top: .4rem; padding: .7rem; border: 1px solid #92a698; border-radius: .4rem; background: white; font: inherit; text-transform: capitalize; }
+.filters select,
+.pokemon-picker > label > select {
+  padding-block: .35rem;
+  font-size: .75rem;
+  font-weight: 400;
+}
 select:disabled { background: #f1f4f2; }
 button { width: auto; cursor: pointer; }
 p:empty { margin: 0; }
